@@ -1,0 +1,23 @@
+{
+    "name": "bennybernaer/disclaimer",
+    "type": "phpbb-extension",
+    "description": "Configurable multilingual registration disclaimer for phpBB 4.0.",
+    "version": "1.0.0",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "bennybernaer"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "composer/installers": "^2.0"
+    },
+    "extra": {
+        "display-name": "Disclaimer",
+        "soft-require": {
+            "phpbb/phpbb": ">=4.0.0,<4.1.0@dev"
+        }
+    },
+    "time": "2026-12-08"
+}

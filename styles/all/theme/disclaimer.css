@@ -1,0 +1,9 @@
+.registration-disclaimer-content {
+    max-height: var(--disclaimer-height, 250px);
+    max-height: min(var(--disclaimer-height, 250px), 42vh);
+    overflow-y: auto;
+}
+.registration-disclaimer-content:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}

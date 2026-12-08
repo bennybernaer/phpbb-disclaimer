@@ -1,0 +1,12 @@
+services:
+    bennybernaer.disclaimer.listener:
+        class: bennybernaer\disclaimer\event\listener
+        arguments:
+            - '@language'
+            - '@config'
+            - '@config_text'
+            - '@template'
+            - '@text_formatter.parser'
+            - '@text_formatter.renderer'
+        tags:
+            - { name: event.listener }

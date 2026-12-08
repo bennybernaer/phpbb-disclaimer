@@ -1,0 +1,14 @@
+{% if S_REGISTRATION and not S_SHOW_COPPA and S_DISCLAIMER_ENABLED %}
+    {% INCLUDECSS '@bennybernaer_disclaimer/disclaimer.css' %}
+    {% INCLUDEJS '@bennybernaer_disclaimer/disclaimer.js' %}
+    <div class="panel registration-disclaimer" aria-labelledby="registration-disclaimer-title">
+        <div class="inner">
+            <div class="content">
+                <h2 id="registration-disclaimer-title" class="sitename-title">{{ DISCLAIMER_CUSTOM_TITLE|e }}</h2>
+                <div class="agreement registration-disclaimer-content" style="--disclaimer-height: {{ DISCLAIMER_HEIGHT }}px" tabindex="0" role="region" aria-labelledby="registration-disclaimer-title">
+                    <div class="agreement-text">{{ DISCLAIMER_CUSTOM_BODY|raw }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
