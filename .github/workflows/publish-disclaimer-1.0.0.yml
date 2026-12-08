@@ -1,0 +1,62 @@
+name: Publish Disclaimer 1.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'downloads/bennybernaer_disclaimer_1.0.0.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-disclaimer-1.0.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify original ZIP and repository source
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, zipfile
+          path = pathlib.Path('downloads/bennybernaer_disclaimer_1.0.0.zip')
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == 'e5cfd2ca527b313ebe6bc351bec37b92aba048120030883b7cfa72a99674e23b', 'Original ZIP SHA-256 mismatch'
+          prefix = 'bennybernaer/disclaimer/'
+          with zipfile.ZipFile(path) as z:
+              assert z.testzip() is None
+              files = {}
+              for entry in z.infolist():
+                  if entry.is_dir():
+                      continue
+                  assert entry.filename.startswith(prefix)
+                  name = entry.filename[len(prefix):]
+                  assert name and not pathlib.PurePosixPath(name).is_absolute() and '..' not in pathlib.PurePosixPath(name).parts and name not in files
+                  files[name] = z.read(entry)
+          assert len(files) == 14
+          metadata = json.loads(files['composer.json'])
+          assert metadata['name'] == 'bennybernaer/disclaimer' and metadata['version'] == '1.0.0'
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          source = {p for p in tracked if p and not p.startswith(('.github/', 'downloads/'))}
+          assert source == set(files), f'Source paths differ: {source.symmetric_difference(files)}'
+          for name, data in files.items():
+              assert subprocess.check_output(['git', 'show', 'HEAD:' + name]) == data, f'Source mismatch: {name}'
+          print('Verified exact original ZIP and all 14 source files.')
+          PY
+      - name: Syntax checks
+        run: |
+          git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+          git ls-files -z '*.js' | xargs -0 -r -n1 node --check
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create 1.0.0 downloads/bennybernaer_disclaimer_1.0.0.zip --target "$(git rev-parse HEAD)" --title "Disclaimer 1.0.0" --notes-file CHANGELOG.md
