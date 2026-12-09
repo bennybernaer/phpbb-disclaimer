@@ -6,7 +6,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class listener implements EventSubscriberInterface
 {
     public function __construct(
-        protected \phpbb\language\language $language,
         protected \phpbb\config\config $config,
         protected \phpbb\config\db_text $store,
         protected \phpbb\template\template $template,
@@ -24,12 +23,14 @@ class listener implements EventSubscriberInterface
         if (empty($this->config['disclaimer_enabled'])) {
             return;
         }
-        $messages = json_decode((string) $this->store->get('disclaimer_messages'), true);
-        if (!is_array($messages)) {
-            return;
+        // The native template expects LANG_OPTIONS to be false when no choice exists.
+        $vars = $event['template_vars'];
+        if (!empty($vars['S_REGISTRATION']) && empty($vars['S_SHOW_COPPA']) && count($event['lang_row']) <= 1) {
+            $vars['LANG_OPTIONS'] = false;
+            $event['template_vars'] = $vars;
         }
-        $entry = $messages[$this->language->get_used_language()] ?? null;
-        if (!is_array($entry) || !isset($entry['title'], $entry['body']) || !is_string($entry['title']) || !is_string($entry['body']) || trim($entry['title']) === '' || trim($entry['body']) === '') {
+        $entry = \bennybernaer\disclaimer\content::read((string) $this->store->get('disclaimer_messages'), (string) $this->config['default_lang']);
+        if (!$entry) {
             return;
         }
         $height = max(100, min(1000, (int) ($this->config['disclaimer_height'] ?? 250)));

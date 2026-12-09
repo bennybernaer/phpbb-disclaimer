@@ -2,7 +2,6 @@ services:
     bennybernaer.disclaimer.listener:
         class: bennybernaer\disclaimer\event\listener
         arguments:
-            - '@language'
             - '@config'
             - '@config_text'
             - '@template'

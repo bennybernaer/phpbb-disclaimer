@@ -1,19 +1,9 @@
 <!-- INCLUDE overall_header.html -->
 <h1>{{ lang('ACP_DISCLAIMER_SETTINGS') }}</h1>
 <p>{{ lang('ACP_DISCLAIMER_EXPLAIN') }}</p>
-<form method="post" action="{{ U_ACTION }}"><fieldset>
-        <dl><dt><label for="disclaimer_lang">{{ lang('ACP_DISCLAIMER_LANGUAGE') }}</label></dt><dd>
-            <select id="disclaimer_lang" name="disclaimer_lang">
-                {% for item in languages %}<option value="{{ item.ISO|e('html_attr') }}"{% if item.S_SELECTED %} selected{% endif %}>{{ item.NAME|e }}</option>{% endfor %}
-            </select>
-            <input type="submit" class="button2" name="load" value="{{ lang('ACP_DISCLAIMER_LOAD') }}">
-        </dd></dl>
-{{ S_FORM_TOKEN }}</fieldset></form>
 <form id="disclaimer_settings" method="post" action="{{ U_ACTION }}">
     <fieldset>
         <legend>{{ lang('ACP_DISCLAIMER_SETTINGS') }}</legend>
-        <p>{{ lang('ACP_DISCLAIMER_EDIT_LANGUAGE') }}: <strong>{{ DISCLAIMER_LANG|e }}</strong></p>
-        <input type="hidden" name="disclaimer_lang" value="{{ DISCLAIMER_LANG|e('html_attr') }}">
         <dl><dt><label>{{ lang('ACP_DISCLAIMER_ENABLED') }}</label></dt><dd>
             <label><input type="radio" name="enabled" value="1"{% if DISCLAIMER_ENABLED %} checked{% endif %}> {{ lang('YES') }}</label>
             <label><input type="radio" name="enabled" value="0"{% if not DISCLAIMER_ENABLED %} checked{% endif %}> {{ lang('NO') }}</label>
@@ -21,7 +11,6 @@
         <dl><dt><label for="height">{{ lang('ACP_DISCLAIMER_HEIGHT') }}</label></dt><dd><input type="number" id="height" name="height" min="100" max="1000" value="{{ DISCLAIMER_HEIGHT }}"></dd></dl>
         <dl><dt><label for="title">{{ lang('ACP_DISCLAIMER_TITLE') }}</label></dt><dd><input type="text" id="title" name="title" maxlength="200" size="60" value="{{ DISCLAIMER_TITLE_EDIT|e('html_attr') }}"></dd></dl>
         <dl><dt><label for="body">{{ lang('ACP_DISCLAIMER_BODY') }}</label><br><span>{{ lang('ACP_DISCLAIMER_BBCODE') }}</span></dt><dd><textarea id="body" name="body" rows="16" cols="70">{{ DISCLAIMER_BODY_EDIT|e }}</textarea></dd></dl>
-        <p>{{ lang('ACP_DISCLAIMER_LANGUAGE_NOTE') }}</p>
         <p class="submit-buttons"><input type="submit" class="button1" name="submit" value="{{ lang('SUBMIT') }}"> <input type="submit" class="button2" name="restore" value="{{ lang('ACP_DISCLAIMER_RESTORE') }}"></p>
         {{ S_FORM_TOKEN }}
     </fieldset>
