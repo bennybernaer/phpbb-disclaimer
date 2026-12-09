@@ -2,7 +2,7 @@
     "name": "bennybernaer/disclaimer",
     "type": "phpbb-extension",
     "description": "Configurable registration disclaimer for phpBB 4.0.",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "license": "GPL-2.0-only",
     "authors": [
         {
